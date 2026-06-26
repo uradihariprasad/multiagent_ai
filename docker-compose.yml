@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  trading-intel-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: server
+    container_name: trading-intel-server
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - CORS_ORIGIN=http://localhost:5173
+    restart: unless-stopped
+
+  trading-intel-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web-build
+    container_name: trading-intel-web
+    ports:
+      - "5173:5173"
+    command: ["npm", "run", "preview", "--workspace", "web", "--", "--host"]
+    depends_on:
+      - trading-intel-server
+    restart: unless-stopped

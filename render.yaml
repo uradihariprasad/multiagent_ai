@@ -1,0 +1,37 @@
+# Render Blueprint — deploys the entire stack as a single Web Service.
+#
+# How to use:
+#   1. Push this repo to GitHub/GitLab.
+#   2. In Render, click "New +" → "Blueprint" → connect the repo.
+#   3. Render reads this file and creates the service automatically.
+#   4. After first deploy, visit the service URL — done.
+#
+# Notes:
+#   - Single Web Service hosts BOTH the React SPA and the Node API /
+#     Socket.IO server on the same origin. This avoids CORS friction for
+#     Socket.IO and gives you one health-check / one TLS cert.
+#   - On the free tier the service sleeps after 15 min of inactivity. For
+#     always-on behavior pick the "Starter" plan ($7/mo).
+#   - Upstox + OpenRouter keys are NOT environment variables. They are
+#     supplied per-session via the login screen and held in process memory
+#     only. Never commit them to the repo.
+
+services:
+  - type: web
+    name: trading-intel
+    runtime: docker
+    plan: starter        # change to "free" for the free tier (sleeps on idle)
+    region: oregon       # pick the region closest to you
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000            # Render internal port; the service is exposed on 443 publicly
+      - key: CORS_ORIGIN
+        value: https://trading-intel.onrender.com   # update after first deploy to match the real URL
+      # NOTE: do NOT set UPSTOX_TOKEN or OPENROUTER_KEY here — they go through the login screen.
